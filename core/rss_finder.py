@@ -99,8 +99,8 @@ async def discover_rss_feeds(website_url: str) -> list[str]:
                                 for k in ["/rss", "/feed", ".xml", "atom"]
                             ):
                                 candidate_feeds.add(full_href)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"RSS check failed for {url}: {type(exc).__name__}: {exc}", flush=True)
 
         for path in COMMON_RSS_PATHS:
             candidate_feeds.add(urljoin(root_url, path))
