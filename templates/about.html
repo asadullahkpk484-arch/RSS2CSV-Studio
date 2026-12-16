@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}About Us — RSS2CSV Studio{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white p-6 sm:p-10 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+  <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">About RSS2CSV Studio</h1>
+  <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+    <strong>RSS2CSV Studio</strong> is a high-speed data extraction platform built specifically for Machine Learning engineers, NLP researchers, data analysts, and content curators. Instead of spending hours cleaning noisy web scrapes, users can convert public RSS feeds and XML Sitemaps into structured, training-ready CSV datasets in seconds.
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+      <h2 class="font-bold text-slate-900 text-sm">⚡ Asynchronous Parallel Engine</h2>
+      <p class="text-xs text-slate-600 mt-1">Discovers hidden category feeds and deep XML sitemaps concurrently to extract up to 5,000+ clean articles.</p>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+      <h2 class="font-bold text-slate-900 text-sm">🧹 Built-in ML Quality Filters</h2>
+      <p class="text-xs text-slate-600 mt-1">Automatically removes duplicate headlines, missing descriptions, short slugs, and non-text video/gallery links.</p>
+    </div>
+  </div>
+
+  <div class="pt-4 border-t border-slate-100">
+    <h2 class="font-bold text-slate-900 text-base">Created By</h2>
+    <p class="text-sm text-slate-600 mt-1">
+      Developed by <strong>Asad Ullah</strong> — AI & Python Developer focused on building practical data engineering and Machine Learning tools.
+    </p>
+  </div>
+</div>
+{% endblock %}

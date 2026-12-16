@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+pymysql
+cryptography
+python-dotenv
+aiohttp
+beautifulsoup4
+lxml
+feedparser

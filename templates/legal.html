@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy & Terms of Use — RSS2CSV Studio{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white p-6 sm:p-10 rounded-2xl border border-slate-200 shadow-sm space-y-6 text-sm text-slate-600 leading-relaxed">
+  <div>
+    <h1 class="text-2xl font-extrabold text-slate-900">Privacy Policy & Terms of Use</h1>
+    <p class="text-xs text-slate-400 mt-1">Last Updated: 2026</p>
+  </div>
+
+  <section class="space-y-2">
+    <h2 class="text-base font-bold text-slate-900">1. Fair Use & Public Data Policy</h2>
+    <p>RSS2CSV Studio only parses publicly accessible RSS feeds and XML Sitemaps exposed by websites for syndication and search indexing. Users agree not to use this tool to bypass authentication, paywalls, or violate any website's Terms of Service.</p>
+  </section>
+
+  <section class="space-y-2">
+    <h2 class="text-base font-bold text-slate-900">2. Data & Account Privacy</h2>
+    <p>When you create an account, we store only your name, email address, securely hashed password, and scrape metadata (domain name, article count, and timestamp) in our encrypted Cloud MySQL database. Extracted CSV datasets are streamed directly to your browser and are not permanently stored on our servers.</p>
+  </section>
+
+  <section class="space-y-2">
+    <h2 class="text-base font-bold text-slate-900">3. Cookies & Analytics</h2>
+    <p>We use essential session cookies to keep you signed in. Third-party analytics or advertising partners (such as Google AdSense) may use standard cookies to serve relevant content and measure traffic.</p>
+  </section>
+</div>
+{% endblock %}

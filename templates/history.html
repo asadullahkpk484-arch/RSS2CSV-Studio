@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}My Scrape History — RSS2CSV Studio{% endblock %}
+{% block content %}
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+    <div>
+      <h1 class="text-lg font-extrabold text-slate-900">📂 My Saved Scrape History</h1>
+      <p class="text-xs text-slate-500">Stored securely in Cloud MySQL • Delete any record anytime.</p>
+    </div>
+    <a href="/" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">+ New Scrape</a>
+  </div>
+
+  {% if history %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-slate-50 text-slate-600 uppercase font-semibold border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">Website Domain</th>
+            <th class="py-3 px-4">Method</th>
+            <th class="py-3 px-4">Clean Articles</th>
+            <th class="py-3 px-4">Time Taken</th>
+            <th class="py-3 px-4">Date</th>
+            <th class="py-3 px-4 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody" class="divide-y divide-slate-100">
+          {% for item in history %}
+            <tr id="row-{{ item.id }}" class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-bold text-slate-800">{{ item.domain }}</td>
+              <td class="py-3 px-4"><span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">{{ item.source_type }}</span></td>
+              <td class="py-3 px-4 font-semibold text-emerald-600">{{ item.articles_count }}</td>
+              <td class="py-3 px-4 text-slate-600">{{ item.time_taken }}s</td>
+              <td class="py-3 px-4 text-slate-500">{{ item.scraped_at }}</td>
+              <td class="py-3 px-4 text-right">
+                <button
+                  type="button"
+                  data-delete-id="{{ item.id }}"
+                  class="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer"
+                >
+                  🗑️ Delete
+                </button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="p-10 text-center text-sm text-slate-500">
+      No saved scrapes yet. <a href="/" class="text-blue-600 font-semibold hover:underline">Run your first scrape →</a>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-delete-id]");
+    if (!btn) return;
+
+    const id = btn.getAttribute("data-delete-id");
+    if (!id) {
+      alert("Delete button par ID missing hai.");
+      return;
+    }
+
+    if (!confirm("Delete this saved scrape from your history?")) return;
+
+    const oldText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Deleting...";
+
+    try {
+      const res = await fetch(`/api/history/${encodeURIComponent(id)}/delete`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Accept": "application/json" },
+      });
+
+      const raw = await res.text();
+      let payload = null;
+      try {
+        payload = JSON.parse(raw);
+      } catch (_) {}
+
+      if (!res.ok) {
+        alert(`Delete failed (${res.status}): ${raw}`);
+        btn.disabled = false;
+        btn.textContent = oldText;
+        return;
+      }
+
+      if (payload && payload.ok === false) {
+        alert(`DB mein row delete nahi hui (id=${id}). Email mismatch ya record pehle se deleted hai.`);
+        btn.disabled = false;
+        btn.textContent = oldText;
+        return;
+      }
+
+      const row = document.getElementById(`row-${id}`) || btn.closest("tr");
+      if (row) row.remove();
+
+      const tbody = document.getElementById("historyBody");
+      if (tbody && tbody.children.length === 0) {
+        location.reload();
+      }
+    } catch (err) {
+      alert(`Network error: ${err.message}`);
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .hidden { display: none !important; }
+  .stats-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .stat-card-clean {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .stat-card-clean .stat-val {
+    font-size: 26px;
+    font-weight: 800;
+    margin-top: 4px;
+    color: #2563eb;
+  }
+  .stat-card-clean .stat-val.green {
+    color: #059669;
+  }
+  @media (max-width: 640px) {
+    .stats-row-3 { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="mb-6">
+  <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full mb-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+    Live ML Dataset Engine • Zero Duplicates • Auto-Cleaned
+  </div>
+  <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+    Convert Any Website’s RSS & Sitemaps into Clean ML Datasets
+  </h1>
+  <p class="text-slate-600 text-sm sm:text-base mt-1">
+    Automatically filters out duplicate titles, missing descriptions, and video links—exporting 8 structured ML columns into UTF-8 CSV.
+  </p>
+</div>
+
+<div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+  <form id="scrapeForm" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+    <div class="md:col-span-5">
+      <label class="block text-xs font-semibold text-slate-500 mb-1">Website URL</label>
+      <input id="urlInput" type="text" required placeholder="https://dawn.com"
+        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+    </div>
+
+    <div class="md:col-span-3">
+      <label class="block text-xs font-semibold text-slate-500 mb-1">Extraction Mode</label>
+      <select id="modeInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+        <option value="auto">Auto (RSS + Sitemap)</option>
+        <option value="rss">RSS Feed Only</option>
+        <option value="sitemap">Sitemap XML Only</option>
+      </select>
+    </div>
+
+    <div class="md:col-span-2">
+      <label class="block text-xs font-semibold text-slate-500 mb-1">Clean Target</label>
+      <select id="limitInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+        <option value="500">500 Clean</option>
+        <option value="1500" selected>1,500 Clean</option>
+        <option value="3000">3,000 Clean</option>
+        <option value="5000">5,000 Clean</option>
+      </select>
+    </div>
+
+    <div class="md:col-span-2 flex items-end">
+      <button id="startBtn" type="submit"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm cursor-pointer">
+        ⚡ Fetch & Parse
+      </button>
+    </div>
+  </form>
+
+  <div id="progressBox" class="hidden mt-5 pt-4 border-t border-slate-100">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+      <div>
+        <span id="statusText" class="text-sm font-semibold text-slate-800">Initializing...</span>
+        <span id="counterBadge" class="ml-2 text-xs font-bold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">0 / 1,500</span>
+      </div>
+      <button id="stopBtn" type="button"
+        class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
+        🛑 Stop & Keep Collected
+      </button>
+    </div>
+    <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+      <div id="progressBar" class="bg-blue-600 h-3 rounded-full transition-all duration-300" style="width: 4%"></div>
+    </div>
+  </div>
+</div>
+
+<div id="errorBox" class="hidden mt-4 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm font-medium"></div>
+
+<div id="resultsBox" class="hidden mt-6 space-y-6">
+  <div class="stats-row-3">
+    <div class="stat-card-clean">
+      <div class="text-xs font-semibold text-slate-500">📡 Sources Discovered</div>
+      <div id="statSources" class="stat-val">0</div>
+    </div>
+    <div class="stat-card-clean">
+      <div class="text-xs font-semibold text-slate-500">📄 Clean ML Articles</div>
+      <div id="statTotal" class="stat-val">0</div>
+    </div>
+    <div class="stat-card-clean">
+      <div class="text-xs font-semibold text-slate-500">⏱️ Total Time Taken</div>
+      <div id="statTime" class="stat-val green">0s</div>
+    </div>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h2 class="font-bold text-slate-900 text-base">Clean ML Dataset Preview (Top 50 Rows)</h2>
+        <p id="resultSub" class="text-xs text-slate-500">Verified non-duplicate, non-video articles with full titles & descriptions.</p>
+      </div>
+      <a id="downloadBtn" href="#"
+        class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm">
+        ⬇️ Download Full CSV
+      </a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-slate-50 text-slate-600 uppercase font-semibold border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">Website</th>
+            <th class="py-3 px-4">Category</th>
+            <th class="py-3 px-4">Title</th>
+            <th class="py-3 px-4">Description</th>
+            <th class="py-3 px-4">Author</th>
+            <th class="py-3 px-4">Date</th>
+          </tr>
+        </thead>
+        <tbody id="previewBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if user and history %}
+<div class="mt-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-bold text-slate-900 text-sm">Your Recent Scrapes (Saved in MySQL)</h3>
+    <a href="/history" class="text-xs text-blue-600 font-semibold hover:underline">Manage All →</a>
+  </div>
+  <div class="stats-row-3">
+    {% for item in history %}
+      <div class="p-3 rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-between text-xs">
+        <div>
+          <div class="font-bold text-slate-800">{{ item.domain }}</div>
+          <div class="text-slate-500">{{ item.articles_count }} articles • {{ item.time_taken }}s</div>
+        </div>
+        <span class="bg-white border border-slate-200 px-2 py-1 rounded-md text-slate-600 font-medium">{{ item.source_type }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<script>
+  let currentJobId = null;
+  let eventSource = null;
+
+  const form = document.getElementById("scrapeForm");
+  const startBtn = document.getElementById("startBtn");
+  const stopBtn = document.getElementById("stopBtn");
+  const progressBox = document.getElementById("progressBox");
+  const progressBar = document.getElementById("progressBar");
+  const statusText = document.getElementById("statusText");
+  const counterBadge = document.getElementById("counterBadge");
+  const errorBox = document.getElementById("errorBox");
+  const resultsBox = document.getElementById("resultsBox");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (eventSource) eventSource.close();
+
+    errorBox.classList.add("hidden");
+    resultsBox.classList.add("hidden");
+    progressBox.classList.remove("hidden");
+    stopBtn.classList.remove("hidden");
+    stopBtn.style.display = "";
+    stopBtn.disabled = false;
+    stopBtn.textContent = "🛑 Stop & Keep Collected";
+    progressBar.style.width = "5%";
+    startBtn.disabled = true;
+    startBtn.textContent = "Running...";
+
+    const formData = new FormData();
+    formData.append("url", document.getElementById("urlInput").value);
+    formData.append("mode", document.getElementById("modeInput").value);
+    formData.append("limit", document.getElementById("limitInput").value);
+
+    try {
+      const res = await fetch("/api/scrape/start", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Failed to start scraper");
+
+      currentJobId = data.job_id;
+      eventSource = new EventSource(`/api/scrape/${currentJobId}/stream`);
+
+      eventSource.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        statusText.textContent = msg.status_text || "Processing...";
+        counterBadge.textContent = `${msg.count.toLocaleString()} / ${msg.limit.toLocaleString()}`;
+        progressBar.style.width = `${msg.pct}%`;
+
+        if (msg.done) {
+          eventSource.close();
+          startBtn.disabled = false;
+          startBtn.textContent = "⚡ Fetch & Parse";
+          stopBtn.classList.add("hidden");
+          stopBtn.style.display = "none";
+
+          if (msg.error) {
+            errorBox.textContent = msg.error;
+            errorBox.classList.remove("hidden");
+            return;
+          }
+
+          if (msg.count === 0) {
+            errorBox.textContent = "No clean RSS feeds or Sitemaps found on this URL. Try a news site like https://dawn.com";
+            errorBox.classList.remove("hidden");
+            return;
+          }
+
+          document.getElementById("statSources").textContent = msg.sources;
+          document.getElementById("statTotal").textContent = msg.count.toLocaleString();
+          document.getElementById("statTime").textContent = `${msg.elapsed}s`;
+          document.getElementById("downloadBtn").href = `/api/scrape/${currentJobId}/download`;
+
+          const tbody = document.getElementById("previewBody");
+          tbody.innerHTML = "";
+          msg.preview.forEach((row) => {
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-slate-50";
+            tr.innerHTML = `
+              <td class="py-2.5 px-4 font-medium text-slate-800 whitespace-nowrap">${row.Website_Name}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap"><span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">${row.Category}</span></td>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 max-w-xs truncate"><a href="${row.Article_URL}" target="_blank" class="hover:text-blue-600">${row.Title}</a></td>
+              <td class="py-2.5 px-4 text-slate-600 max-w-sm truncate">${row.Description}</td>
+              <td class="py-2.5 px-4 text-slate-600 whitespace-nowrap">${row.Author}</td>
+              <td class="py-2.5 px-4 text-slate-500 whitespace-nowrap">${row.Published_Date}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          resultsBox.classList.remove("hidden");
+        }
+      };
+    } catch (err) {
+      startBtn.disabled = false;
+      startBtn.textContent = "⚡ Fetch & Parse";
+      stopBtn.classList.add("hidden");
+      stopBtn.style.display = "none";
+      errorBox.textContent = err.message;
+      errorBox.classList.remove("hidden");
+    }
+  });
+
+  stopBtn.addEventListener("click", async () => {
+    if (!currentJobId) return;
+    stopBtn.disabled = true;
+    stopBtn.textContent = "Stopping & Saving...";
+    await fetch(`/api/scrape/${currentJobId}/stop`, { method: "POST" });
+  });
+</script>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}RSS2CSV Studio — Fast ML-Ready RSS & Sitemap to CSV Converter{% endblock %}</title>
+  <meta name="description" content="Extract 500 to 5,000+ clean, deduplicated, ML-ready articles from any website's RSS feeds and XML Sitemaps into CSV in seconds." />
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header>
+    <div>
+      <a href="/">
+        <img src="/assets/logo.png" alt="RSS2CSV Studio" style="height: 36px; width: auto; border-radius: 6px;" />
+        <span>RSS2CSV <span style="color: #2563eb;">Studio</span></span>
+      </a>
+
+      <nav>
+        <a href="/">Scraper</a>
+        <a href="/about">About</a>
+        <a href="/legal">Privacy & Terms</a>
+
+        {% if user %}
+          <a href="/history">My History</a>
+          <img src="/assets/avator.png" alt="Avatar" style="height: 32px; width: 32px; border-radius: 50%; object-fit: cover;" />
+          <span style="font-size: 0.8rem; background: #eff6ff; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-weight: 600;">{{ user.full_name }}</span>
+          <a href="/logout" style="background: #e11d48;">Logout</a>
+        {% else %}
+          <a href="/auth">Login / Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Clean Footer -->
+  <footer>
+    <div>
+      <p style="margin: 0;">© 2026 RSS2CSV Studio • Built for Machine Learning & NLP Researchers.</p>
+      <div>
+        <a href="/">Home</a>
+        <a href="/about">About Us</a>
+        <a href="/legal">Privacy Policy & Terms</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
