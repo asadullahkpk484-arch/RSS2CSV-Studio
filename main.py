@@ -375,10 +375,10 @@ def api_download_csv(job_id: str):
       media_type="text/csv",
       headers={"Content-Disposition": f'attachment; filename="{filename}"'},
   )
-GOOGLE_AUTH_URL = f"https://accounts.{'google'}.com/o/oauth2/v2/auth"
-GOOGLE_TOKEN_URL = f"https://oauth2.{'googleapis'}.com/token"
-GOOGLE_USERINFO_URL = f"https://openidconnect.{'googleapis'}.com/v1/userinfo"
-DEFAULT_REDIRECT_URI = "http://127.0.0.1:8000/auth/google/callback"
+GOOGLE_AUTH_URL = "https://google.com"
+GOOGLE_TOKEN_URL = "https://googleapis.com"
+GOOGLE_USERINFO_URL = "https://googleapis.com"
+DEFAULT_REDIRECT_URI = "https://railway.app"
 
 
 
