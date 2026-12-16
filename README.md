@@ -1,5 +1,4 @@
-@'
-# RSS2CSV Studio
+﻿# RSS2CSV Studio
 
 RSS2CSV Studio is a FastAPI web application that discovers RSS feeds and XML sitemaps from news websites, filters out section/hub pages, and exports clean article metadata as UTF-8 CSV datasets for Machine Learning and NLP workflows.
 
@@ -29,29 +28,29 @@ RSS2CSV Studio is a FastAPI web application that discovers RSS feeds and XML sit
 
 ```text
 RSS2CSV-Studio/
-├── assets/
-│   ├── avatar.png
-│   ├── logo.png
-│   └── style.css
-├── core/
-│   ├── auth.py
-│   ├── db.py
-│   ├── fast_engine.py
-│   ├── rss_finder.py
-│   ├── rss_parser.py
-│   └── sitemap_parser.py
-├── database/
-├── templates/
-│   ├── about.html
-│   ├── auth.html
-│   ├── base.html
-│   ├── history.html
-│   ├── index.html
-│   └── legal.html
-├── app.py              # Legacy Streamlit entry point
-├── main.py             # Primary FastAPI application
-├── requirements.txt
-└── README.md
+â”œâ”€â”€ assets/
+â”‚   â”œâ”€â”€ avatar.png
+â”‚   â”œâ”€â”€ logo.png
+â”‚   â””â”€â”€ style.css
+â”œâ”€â”€ core/
+â”‚   â”œâ”€â”€ auth.py
+â”‚   â”œâ”€â”€ db.py
+â”‚   â”œâ”€â”€ fast_engine.py
+â”‚   â”œâ”€â”€ rss_finder.py
+â”‚   â”œâ”€â”€ rss_parser.py
+â”‚   â””â”€â”€ sitemap_parser.py
+â”œâ”€â”€ database/
+â”œâ”€â”€ templates/
+â”‚   â”œâ”€â”€ about.html
+â”‚   â”œâ”€â”€ auth.html
+â”‚   â”œâ”€â”€ base.html
+â”‚   â”œâ”€â”€ history.html
+â”‚   â”œâ”€â”€ index.html
+â”‚   â””â”€â”€ legal.html
+â”œâ”€â”€ app.py              # Legacy Streamlit entry point
+â”œâ”€â”€ main.py             # Primary FastAPI application
+â”œâ”€â”€ requirements.txt
+â””â”€â”€ README.md
 ```
 
 ## Main Routes
@@ -107,4 +106,3 @@ This project was developed as part of an internship at LIMAX. It was assigned as
 
 - **Project:** Static Website Article Extractor Using Python
 - **Project Context:** Internship project at LIMAX
-'@ | Set-Content -Path README.md -Encoding utf8
