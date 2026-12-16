@@ -21,6 +21,7 @@ COMMON_RSS_PATHS = [
     "/rss/news",
     "/rss/pakistan",
     "/rss/world",
+    "/feeds/home",
     "/rss/business",
     "/rss/sport",
     "/rss/technology",
