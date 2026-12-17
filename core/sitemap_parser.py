@@ -4,6 +4,9 @@ import re
 from urllib.parse import urljoin, urlparse
 import xml.etree.ElementTree as ET
 import httpx
+from langdetect import DetectorFactory, LangDetectException, detect_langs
+
+DetectorFactory.seed = 0
 
 HEADERS = {
     "User-Agent": (
@@ -88,6 +91,21 @@ def is_clean_ml_article(item: dict, seen_titles: set[str]) -> bool:
       "the home of "
   ):
     return False
+
+  language_text = f"{title}. {desc[:1000]}"
+  if len(language_text) < 40:
+    return False
+  try:
+    detected_languages = detect_langs(language_text)
+  except LangDetectException:
+    return False
+  if (
+      not detected_languages
+      or detected_languages[0].lang != "en"
+      or detected_languages[0].prob < 0.80
+  ):
+    return False
+
   item["Title"] = title
   item["Description"] = desc
   return True
