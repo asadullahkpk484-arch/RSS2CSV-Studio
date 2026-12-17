@@ -42,19 +42,24 @@ def normalize_url(url: str) -> str:
 
 async def _check_feed_url(
     session: aiohttp.ClientSession, url: str
-) -> str | None:
+    ) -> str | None:
     try:
         async with session.get(
             url, headers=HEADERS, timeout=aiohttp.ClientTimeout(total=8)
         ) as resp:
-            if resp.status == 200:
-                text = await resp.text(errors="ignore")
-                if any(tag in text[:1200].lower() for tag in ["<rss", "<feed", "<rdf"]):
-                    return str(resp.url)
-    except Exception:
-        pass
-    return None
+            if resp.status != 200:
+                print(f"RSS check HTTP {resp.status}: {url}", flush=True)
+                return None
 
+            text = await resp.text(errors="ignore")
+            if any(tag in text[:1200].lower() for tag in ["<rss", "<feed", "<rdf"]):
+                return str(resp.url)
+
+            print(f"RSS response was not recognized as a feed: {url}", flush=True)
+    except Exception as exc:
+        print(f"RSS check failed for {url}: {type(exc).__name__}: {exc}", flush=True)
+
+    return None
 
 async def discover_rss_feeds(website_url: str) -> list[str]:
     """Homepage, navigation links, aur common paths se tamam RSS feeds parallel mein dhoondta hai."""
@@ -100,7 +105,7 @@ async def discover_rss_feeds(website_url: str) -> list[str]:
                             ):
                                 candidate_feeds.add(full_href)
         except Exception as exc:
-            print(f"RSS check failed for {url}: {type(exc).__name__}: {exc}", flush=True)
+            print(f"RSS homepage check failed for {base_url}: {type(exc).__name__}: {exc}", flush=True)
 
         for path in COMMON_RSS_PATHS:
             candidate_feeds.add(urljoin(root_url, path))
