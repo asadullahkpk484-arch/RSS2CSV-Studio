@@ -9,6 +9,40 @@
     gap: 16px;
     margin: 20px 0;
   }
+  .recent-scrapes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .recent-scrape-card {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+  }
+  .recent-scrape-domain {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .recent-scrape-meta { color: #64748b; font-size: 0.82rem; }
+  .recent-scrape-method {
+    flex: 0 0 auto;
+    padding: 5px 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
   .stat-card-clean {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -25,8 +59,11 @@
   .stat-card-clean .stat-val.green {
     color: #059669;
   }
-  @media (max-width: 640px) {
-    .stats-row-3 { grid-template-columns: 1fr; }
+  @media (max-width: 760px) {
+    .stats-row-3, .recent-scrapes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .stats-row-3, .recent-scrapes-grid { grid-template-columns: 1fr; }
   }
 </style>
 
@@ -148,15 +185,15 @@
     <h3 class="font-bold text-slate-900 text-sm">Your Recent Scrapes (Saved in MySQL)</h3>
     <a href="/history" class="text-xs text-blue-600 font-semibold hover:underline">Manage All →</a>
   </div>
-  <div class="stats-row-3">
+  <div class="recent-scrapes-grid">
     {% for item in history %}
-      <div class="p-3 rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-between text-xs">
+      <article class="recent-scrape-card">
         <div>
-          <div class="font-bold text-slate-800">{{ item.domain }}</div>
-          <div class="text-slate-500">{{ item.articles_count }} articles • {{ item.time_taken }}s</div>
+          <div class="recent-scrape-domain">{{ item.domain }}</div>
+          <div class="recent-scrape-meta">{{ item.articles_count }} articles • {{ item.time_taken }}s</div>
         </div>
-        <span class="bg-white border border-slate-200 px-2 py-1 rounded-md text-slate-600 font-medium">{{ item.source_type }}</span>
-      </div>
+        <span class="recent-scrape-method">{{ item.source_type }}</span>
+      </article>
     {% endfor %}
   </div>
 </div>

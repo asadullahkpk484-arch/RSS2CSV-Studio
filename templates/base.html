@@ -18,18 +18,13 @@
         <span>RSS2CSV <span style="color: #2563eb;">Studio</span></span>
       </a>
 
-      <nav>
-        <a href="/">Scraper</a>
-        <a href="/about">About</a>
-        <a href="/legal">Privacy & Terms</a>
-
+      <nav class="account-nav">
         {% if user %}
-          <a href="/history">My History</a>
           <img src="/assets/avator.png" alt="Avatar" style="height: 32px; width: 32px; border-radius: 50%; object-fit: cover;" />
           <span style="font-size: 0.8rem; background: #eff6ff; color: #1d4ed8; padding: 4px 10px; border-radius: 999px; font-weight: 600;">{{ user.full_name }}</span>
-          <a href="/logout" style="background: #e11d48;">Logout</a>
+          <a href="/logout" class="logout-link">Logout</a>
         {% else %}
-          <a href="/auth">Login / Sign Up</a>
+          <a href="/auth" class="login-link">Login / Sign Up</a>
         {% endif %}
       </nav>
     </div>
@@ -40,15 +35,20 @@
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Clean Footer -->
+  <!-- Bottom page navigation -->
   <footer>
-    <div>
-      <p style="margin: 0;">© 2026 RSS2CSV Studio • Built for Machine Learning & NLP Researchers.</p>
-      <div>
-        <a href="/">Home</a>
-        <a href="/about">About Us</a>
-        <a href="/legal">Privacy Policy & Terms</a>
-      </div>
+    <div class="site-footer-inner">
+      <p class="site-footer-copy">© 2026 RSS2CSV Studio • Built for Machine Learning & NLP Researchers.</p>
+      <nav class="footer-nav" aria-label="Main pages">
+        <a href="/"{% if active == 'home' %} aria-current="page"{% endif %}>Scraper</a>
+        <a href="/about"{% if active == 'about' %} aria-current="page"{% endif %}>About</a>
+        <a href="/legal"{% if active == 'legal' %} aria-current="page"{% endif %}>Privacy &amp; Terms</a>
+        {% if user %}
+          <a href="/history"{% if active == 'history' %} aria-current="page"{% endif %}>My History</a>
+        {% else %}
+          <a href="/auth">Login / Sign Up</a>
+        {% endif %}
+      </nav>
     </div>
   </footer>
 
