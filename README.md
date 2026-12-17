@@ -2,6 +2,9 @@
 
 RSS2CSV Studio is a FastAPI web application that discovers RSS feeds and XML sitemaps from news websites, filters out section/hub pages, and exports clean article metadata as UTF-8 CSV datasets for Machine Learning and NLP workflows.
 
+See [Full Project Documentation](docs/PROJECT_DOCUMENTATION.md) for setup, architecture, environment variables, OAuth, databases, scraper behavior, API routes, deployment, and troubleshooting.
+
+
 ## Key Features
 
 - **RSS & XML Sitemap Discovery:** Automatically scans news domains for RSS feeds and XML sitemaps to collect clean article records.
@@ -79,7 +82,7 @@ DB_NAME=rss2csv_db
 SECRET_KEY=your-session-secret
 GOOGLE_CLIENT_ID=your-google-oauth-client-id
 GOOGLE_CLIENT_SECRET=your-client-secret
-GOOGLE_REDIRECT_URI=http://127.0.0
+GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/auth/google/callback
 ```
 
 ## Local Setup
